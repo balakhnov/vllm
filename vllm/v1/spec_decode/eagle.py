@@ -1359,6 +1359,7 @@ class SpecDecodeBaseProposer:
                 "GlmOcrForConditionalGeneration",
                 "Qwen3_5ForConditionalGeneration",
                 "Qwen3_5MoeForConditionalGeneration",
+                "SmolVLMForConditionalGeneration",
             ]:
                 self.model.config.image_token_index = target_model.config.image_token_id
             elif self.get_model_name(target_model) == "PixtralForConditionalGeneration":
@@ -1396,7 +1397,10 @@ class SpecDecodeBaseProposer:
         memory.
         """
         if get_pp_group().world_size == 1:
-            inner_model = getattr(target_language_model, "model", None)
+            if hasattr(target_language_model, "embed_tokens"):
+                inner_model = target_language_model
+            else:
+                inner_model = getattr(target_language_model, "model", None)
             if inner_model is None:
                 raise AttributeError("Target model does not have 'model' attribute")
             if hasattr(inner_model, "embed_tokens"):
